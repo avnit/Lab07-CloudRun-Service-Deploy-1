@@ -16,5 +16,6 @@ refresh_interval_minutes = 60
 # Leave unset to skip YouTube; podcasts and web pages still refresh.
 # youtube_api_key = "..."
 
-# The app is intentionally vulnerable. Only set this in a throwaway lab project.
-allow_unauthenticated = false
+# Public, unauthenticated access (default true). The app is intentionally
+# vulnerable: use a throwaway lab project. Set false for IAM-only access.
+allow_unauthenticated = true
