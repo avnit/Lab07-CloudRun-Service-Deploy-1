@@ -283,8 +283,11 @@ always allocated (`min_instance_count = 1`), so it costs money while it exists.
   the state file local and out of git (`.gitignore` covers it).
 - **Use one deployment method per project.** `scripts/deploy_cloud_run.sh` and
   [cloudrun/service.yaml](cloudrun/service.yaml) deploy the same `watchlist`
-  service with plain `gcloud` (`--dry-run` to preview, `--public` for
-  unauthenticated access). Mixing that with Terraform in one project makes the
+  service with plain `gcloud`. The script makes the service **public by default**
+  (no sign-in: `allUsers` gets `roles/run.invoker`, or the invoker IAM check is
+  turned off if an org policy blocks `allUsers`) and then checks that `/web/`
+  answers 200 without credentials. Use `--dry-run` to preview and `--private`
+  for IAM-authenticated access only. Mixing that with Terraform in one project makes the
   two fight over the service. The YAML also carries a fixed lab-only password.
 
 ### Troubleshooting
@@ -293,7 +296,7 @@ always allocated (`min_instance_count = 1`), so it costs money while it exists.
 |---|---|
 | `could not find default credentials` | Run `gcloud auth application-default login`. |
 | `gcloud: command not found` or the build step fails during apply | Install the gcloud CLI and run `gcloud auth login`, or build the image yourself and set `image`. |
-| `403 Forbidden` on the service URL | Expected while private. Use the proxy command, or set `allow_unauthenticated = true`. |
+| `403 Forbidden` on the service URL | Expected while private. Use the proxy command, set `allow_unauthenticated = true` (Terraform), or deploy with `scripts/deploy_cloud_run.sh` without `--private`. |
 | The revision fails to become ready | Check the `mysql` container first: `gcloud run services logs read watchlist --region us-central1 --limit 100`. |
 | Billing or API-not-enabled errors on the first apply | Enable billing on the project, wait a minute for the APIs to activate, and run `terraform apply` again. |
 
