@@ -55,6 +55,27 @@ or use the helper:
 It ships with **seed data** (real YouTube/web *search* links) so it works
 immediately. Run the fetcher to replace it with live content.
 
+## Working on the UI
+
+The web app is built from `frontend/` (React 19 + Vite + Tailwind CSS v4). Components
+come from [HeroUI v3](https://heroui.com); colours, typography, radii and shadows are
+[AlignUI](https://www.alignui.com) design tokens (`frontend/src/styles.css`), and the
+HeroUI theme variables are mapped onto them, so every component follows AlignUI.
+Light and dark themes follow the system setting, with a toggle in the top bar.
+
+The build output is committed to `web/`, so the Flask app, `python -m http.server`,
+Docker and GitHub Pages serve it with no Node toolchain. After changing the UI:
+
+```bash
+cd frontend
+npm ci
+npm run build      # type-checks, then writes ../web/
+```
+
+`npm run dev` starts Vite with `/api` proxied to Flask on :8080 and `/data` to a
+static server on :8000. Watch history stays in `localStorage` under the same key as
+before, so existing history carries over.
+
 ## Pulling live content
 
 1. Edit **`data/sources.json`**:
@@ -302,10 +323,9 @@ tests/
   unit/            # legitimate behaviour
   poc/             # exploit PoCs for the lab (pass while vulnerable)
 patches/           # reference fixes for the lab findings
-web/
-  index.html       # the app shell (Up Next / Browse / Library / Stats)
-  app.js           # recommender + watched/liked flow + localStorage
-  styles.css       # dark UI
+frontend/          # UI source: React + Vite + Tailwind v4, HeroUI v3 components,
+  src/             #   AlignUI design tokens (see "Working on the UI")
+web/               # built UI (committed; `npm run build` in frontend/ regenerates it)
 ```
 
 ## Privacy

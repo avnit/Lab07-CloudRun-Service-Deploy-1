@@ -3,62 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Watch Next — a personal watch-tracker and recommender for Antigravity &amp; Hermes content." />
   <title>Antigravity &amp; Hermes — Watch Next</title>
-  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Apply the saved/system theme before first paint to avoid a flash.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("ahwn.theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+      document.documentElement.classList.toggle("dark", t === "dark");
+    })();
+  </script>
+  <script type="module" crossorigin src="./assets/index-DgVDGu9Q.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BMgVns8e.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo">▶</span>
-      <div>
-        <h1>Watch Next</h1>
-        <p class="sub">Antigravity &amp; Hermes — YouTube, podcasts &amp; the web</p>
-      </div>
-    </div>
-    <nav class="tabs" id="tabs">
-      <button data-view="next" class="active">Up Next</button>
-      <button data-view="browse">Browse</button>
-      <button data-view="library">Library</button>
-      <button data-view="stats">Stats</button>
-    </nav>
-  </header>
-
-  <main id="app">
-    <!-- Filters -->
-    <section class="filters" id="filters">
-      <div class="filter-group" id="topic-filters"></div>
-      <div class="filter-group" id="source-filters"></div>
-    </section>
-
-    <!-- Up Next -->
-    <section id="view-next" class="view active">
-      <div id="next-card-wrap"></div>
-      <h3 class="section-label" id="queue-label">In your queue</h3>
-      <div id="queue-list" class="grid"></div>
-    </section>
-
-    <!-- Browse -->
-    <section id="view-browse" class="view">
-      <div id="browse-list" class="grid"></div>
-    </section>
-
-    <!-- Library (watched) -->
-    <section id="view-library" class="view">
-      <div id="review-banner"></div>
-      <div id="library-list" class="grid"></div>
-    </section>
-
-    <!-- Stats -->
-    <section id="view-stats" class="view">
-      <div id="stats-body"></div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <span id="data-meta"></span>
-    <button id="reset-btn" class="link-btn" title="Clear your watched/liked history on this device">Reset my history</button>
-  </footer>
-
-  <script src="app.js"></script>
+  <div id="root"></div>
+  <noscript>Watch Next needs JavaScript.</noscript>
 </body>
 </html>

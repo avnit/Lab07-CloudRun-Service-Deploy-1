@@ -13,3 +13,4 @@ patches/
 docs/
 .codemender/
 docker-compose.yml
+frontend/
