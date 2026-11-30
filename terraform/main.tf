@@ -283,8 +283,9 @@ resource "google_cloud_run_v2_service" "watchlist" {
   ]
 }
 
-# Off by default: this app is intentionally vulnerable. The lab's
-# "internet-facing" Wiz findings need allow_unauthenticated = true.
+# On by default: anyone can reach the service with no sign-in, which the lab's
+# "internet-facing" Wiz findings expect. The app is intentionally vulnerable;
+# set allow_unauthenticated = false for IAM-only access.
 resource "google_cloud_run_v2_service_iam_member" "public" {
   count    = var.allow_unauthenticated ? 1 : 0
   name     = google_cloud_run_v2_service.watchlist.name

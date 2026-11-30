@@ -214,7 +214,7 @@ Edit `terraform.tfvars` and set `project_id`. The other settings are optional:
 | `region` | `us-central1` | Region for Cloud Run and Artifact Registry. |
 | `refresh_interval_minutes` | `60` | How often the app pulls the latest content (also at start-up). `0` = off. |
 | `youtube_api_key` | *(unset)* | YouTube Data API key for the fetcher, stored in Secret Manager. Unset = YouTube is skipped. |
-| `allow_unauthenticated` | `false` | `true` makes the service public. Needed for the lab's "internet-facing" findings; lab projects only. |
+| `allow_unauthenticated` | `true` | Public: anyone can open the service with no sign-in (needed for the lab's "internet-facing" findings). `false` makes it IAM-only. Lab projects only. |
 | `image` | *(unset)* | Deploy an image you built yourself and skip the Cloud Build step. |
 | `db_root_password` | *(unset)* | MySQL root password. Unset = Terraform generates a random one. |
 | `service_name` | `watchlist` | Cloud Run service name. |
@@ -238,22 +238,21 @@ MySQL sidecar's first start.
 terraform output service_url
 ```
 
-The service is **private by default**, so opening that URL directly returns
-403. Tunnel to it instead:
+The service is **public by default**: anyone can open that URL with no
+sign-in. Check it:
+
+```bash
+URL=$(terraform output -raw service_url)
+curl "$URL/health"        # {"db":"mysql","service":"watchlist","status":"ok"}
+curl "$URL/api/catalog"   # the catalog, served from MySQL
+```
+
+With `allow_unauthenticated = false` the service is IAM-only and the URL
+returns 403. Tunnel to it instead and browse to <http://127.0.0.1:8080/>:
 
 ```bash
 gcloud run services proxy watchlist --region us-central1 --port 8080
 ```
-
-Then browse to <http://127.0.0.1:8080/>, or check it from another terminal:
-
-```bash
-curl http://127.0.0.1:8080/health        # {"db":"mysql","service":"watchlist","status":"ok"}
-curl http://127.0.0.1:8080/api/catalog   # the catalog, served from MySQL
-```
-
-With `allow_unauthenticated = true` the `service_url` works directly and no
-proxy is needed.
 
 ### 5. Redeploy after a change
 
@@ -296,7 +295,7 @@ always allocated (`min_instance_count = 1`), so it costs money while it exists.
 |---|---|
 | `could not find default credentials` | Run `gcloud auth application-default login`. |
 | `gcloud: command not found` or the build step fails during apply | Install the gcloud CLI and run `gcloud auth login`, or build the image yourself and set `image`. |
-| `403 Forbidden` on the service URL | Expected while private. Use the proxy command, set `allow_unauthenticated = true` (Terraform), or deploy with `scripts/deploy_cloud_run.sh` without `--private`. |
+| `403 Forbidden` on the service URL | Expected when `allow_unauthenticated = false` or after `--private`; use the proxy command. If it is set to `true` and still 403, an org policy (`iam.allowedPolicyMemberDomains`) may be blocking `allUsers`: check `gcloud run services get-iam-policy watchlist --region us-central1`. |
 | The revision fails to become ready | Check the `mysql` container first: `gcloud run services logs read watchlist --region us-central1 --limit 100`. |
 | Billing or API-not-enabled errors on the first apply | Enable billing on the project, wait a minute for the APIs to activate, and run `terraform apply` again. |
 

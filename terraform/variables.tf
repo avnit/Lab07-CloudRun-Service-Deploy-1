@@ -64,6 +64,6 @@ variable "youtube_api_key" {
 
 variable "allow_unauthenticated" {
   type        = bool
-  default     = false
-  description = "Grant allUsers roles/run.invoker. Exposes an intentionally vulnerable app to the internet - lab projects only."
+  default     = true
+  description = "Grant allUsers roles/run.invoker so anyone can open the app with no sign-in (default). Set false for IAM-only access. The app is intentionally vulnerable - lab projects only."
 }
