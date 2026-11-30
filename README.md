@@ -55,6 +55,27 @@ or use the helper:
 It ships with **seed data** (real YouTube/web *search* links) so it works
 immediately. Run the fetcher to replace it with live content.
 
+## Working on the UI
+
+The web app is built from `frontend/` (React 19 + Vite + Tailwind CSS v4). Components
+come from [HeroUI v3](https://heroui.com); colours, typography, radii and shadows are
+[AlignUI](https://www.alignui.com) design tokens (`frontend/src/styles.css`), and the
+HeroUI theme variables are mapped onto them, so every component follows AlignUI.
+Light and dark themes follow the system setting, with a toggle in the top bar.
+
+The build output is committed to `web/`, so the Flask app, `python -m http.server`,
+Docker and GitHub Pages serve it with no Node toolchain. After changing the UI:
+
+```bash
+cd frontend
+npm ci
+npm run build      # type-checks, then writes ../web/
+```
+
+`npm run dev` starts Vite with `/api` proxied to Flask on :8080 and `/data` to a
+static server on :8000. Watch history stays in `localStorage` under the same key as
+before, so existing history carries over.
+
 ## Pulling live content
 
 1. Edit **`data/sources.json`**:
@@ -262,8 +283,11 @@ always allocated (`min_instance_count = 1`), so it costs money while it exists.
   the state file local and out of git (`.gitignore` covers it).
 - **Use one deployment method per project.** `scripts/deploy_cloud_run.sh` and
   [cloudrun/service.yaml](cloudrun/service.yaml) deploy the same `watchlist`
-  service with plain `gcloud` (`--dry-run` to preview, `--public` for
-  unauthenticated access). Mixing that with Terraform in one project makes the
+  service with plain `gcloud`. The script makes the service **public by default**
+  (no sign-in: `allUsers` gets `roles/run.invoker`, or the invoker IAM check is
+  turned off if an org policy blocks `allUsers`) and then checks that `/web/`
+  answers 200 without credentials. Use `--dry-run` to preview and `--private`
+  for IAM-authenticated access only. Mixing that with Terraform in one project makes the
   two fight over the service. The YAML also carries a fixed lab-only password.
 
 ### Troubleshooting
@@ -272,7 +296,7 @@ always allocated (`min_instance_count = 1`), so it costs money while it exists.
 |---|---|
 | `could not find default credentials` | Run `gcloud auth application-default login`. |
 | `gcloud: command not found` or the build step fails during apply | Install the gcloud CLI and run `gcloud auth login`, or build the image yourself and set `image`. |
-| `403 Forbidden` on the service URL | Expected while private. Use the proxy command, or set `allow_unauthenticated = true`. |
+| `403 Forbidden` on the service URL | Expected while private. Use the proxy command, set `allow_unauthenticated = true` (Terraform), or deploy with `scripts/deploy_cloud_run.sh` without `--private`. |
 | The revision fails to become ready | Check the `mysql` container first: `gcloud run services logs read watchlist --region us-central1 --limit 100`. |
 | Billing or API-not-enabled errors on the first apply | Enable billing on the project, wait a minute for the APIs to activate, and run `terraform apply` again. |
 
@@ -302,10 +326,9 @@ tests/
   unit/            # legitimate behaviour
   poc/             # exploit PoCs for the lab (pass while vulnerable)
 patches/           # reference fixes for the lab findings
-web/
-  index.html       # the app shell (Up Next / Browse / Library / Stats)
-  app.js           # recommender + watched/liked flow + localStorage
-  styles.css       # dark UI
+frontend/          # UI source: React + Vite + Tailwind v4, HeroUI v3 components,
+  src/             #   AlignUI design tokens (see "Working on the UI")
+web/               # built UI (committed; `npm run build` in frontend/ regenerates it)
 ```
 
 ## Privacy

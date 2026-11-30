@@ -11,3 +11,4 @@ terraform
 .gcloudignore
 .codemender
 docker-compose.yml
+frontend/
