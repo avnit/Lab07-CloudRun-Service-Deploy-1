@@ -291,12 +291,12 @@ def search_items(source: str, db_path: Optional[str] = None) -> list[dict]:
     """Return the catalog items that come from one source (youtube, podcast, website)."""
     conn = _connect(db_path)
     try:
-        # VULNERABLE (CWE-89): user input is interpolated into the SQL text.
+        # REMEDIATED (CWE-89): Parameterized query used instead of string interpolation.
         query = (
             f"SELECT {ITEM_COLUMNS} "
-            f"FROM items WHERE source = '{source}' ORDER BY id"
+            f"FROM items WHERE source = ? ORDER BY id"
         )
-        rows = _run(conn, query)
+        rows = _run(conn, query, (source,))
         return [_to_item(row) for row in rows]
     finally:
         conn.close()
